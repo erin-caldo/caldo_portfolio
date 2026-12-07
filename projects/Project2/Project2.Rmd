@@ -1,0 +1,146 @@
+---
+title: "From Worst to First: The Numbers Behind the 2013 Red Sox"
+author: "Erin Caldo"
+date: ""
+output: 
+  html_document:
+    code_folding: hide
+    theme: flatly
+    toc: true
+    toc_float: true
+    code_download: true
+---
+
+```{r, warning = FALSE, message = FALSE}
+# Load any R Packages you may need
+library(tidyverse)
+library(Lahman)
+```
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
+# Load any datasets you may need
+view(Teams)
+```
+
+
+### INTRODUCTION
+
+Guiding Question: How did the Boston Red Sox’s performance change from the 2012 season to the 2013 season, and what statistics best demonstrate their improvement?
+
+Two things I enjoy separately but considerably more so when paired together are *baseball* and *history*. I've been to my fair share of baseball games, but my most notable season to date has been this past one. I went to over 20 Red Sox games this season, and the narrative that has been prevalent for it has been that it was a historic season. I have no doubt that was true, considering the team's comeback from being the second worst team in all of Major League baseball up until late June. July had come along and brought the team a 15 game win streak, a streak that matched the record for the franchise's longest in 1946. 
+
+News outlets across Boston heralded the 2026 run as one of the most historic in franchise history, but that claim had me thinking: "What was the **most** historic run in Red Sox history?" I wasn't thinking long, because my mind immediately supplied me with one very distinct run...
+
+Picture this: the Boston Red Sox had been proving themselves one of the most prominent MLB teams of the 21st century. However, after sporting two World Series titles in 2004 and 2007, it seemed as though the Red Sox had reached its peak and had been slowly falling down in the standings. This culminated in the franchise ending the 2012 season as the worst team in Major League Baseball. As such, no one would have expected the team to ever rise again back to its initial glory, but the next season proved otherwise. The Red Sox went on to win the World Series once more in 2013 despite all odds from the season prior.
+
+To find out what exactly happened, we will be comparing wins, winning percentage, runs scored, runs allowed, and run differential to see how much exactly the team improved from a record low season to a record high. 
+
+
+### WRANGLING THE DATA
+
+We will be working with the "Teams" dataset within the Lahman (https://CRAN.R-project.org/package=Lahman) package. Each row in "Teams" represents a team's performance in a particular season. The "teamID" variable identifies the team, "yearID" identifies the season, "W" and "L" are wins and losses, "G" is games played, "R" is runs scored, and "RA" is runs allowed.
+
+The full dataset includes many teams and seasons, but my question only pertains to data about Boston in 2012 and 2013. As such, the **first step** will be to *get the raw data about the Red Sox only from those years*.
+
+The package referenced is Lahman, accessed October 12, 2026. https://rdrr.io/cran/Lahman/
+The following code (filter and select) was accessed from the dplyr package within tidyverse on October 13, 2026. https://rdrr.io/cran/dplyr/
+```{r}
+red_sox_raw <- Teams %>%
+  filter(
+    teamID == "BOS",
+    yearID == 2012 | yearID == 2013
+  ) %>%
+  select(yearID, name, G, W, L, R, RA)
+
+red_sox_raw
+```
+
+While having the isolated data for the Red Sox for the years 2012 and 2013 is helpful, these stats alone do not really say much about the two seasons, other than that 2013 was clearly a better season than 2012. To make the comparison more informative, **step two** will be to *create two new measures — winning percentage and run differential*. In which:
+
+- **Winning percentage** -> wins divided by games played
+- **Run differential** ->  runs scored minus runs allowed where a positive differential means the team scored more runs than its opponents scored against it
+
+The following code (mutate) was accessed from the dplyr package within tidyverse on October 13, 2026. https://rdrr.io/cran/dplyr/
+```{r}
+red_sox <- red_sox_raw %>%
+  mutate(
+    win_percentage = round(W / G, digits=3),
+    run_differential = R - RA
+  )
+
+red_sox
+```
+
+In baseball, a team in considered generally in good standing if their win percentage is above 0.500, which means they have won at least half of their games. In 2012, their win percentage was 0.426 while in 2013, it was 0.599. To put that into perspective, the top teams today usually end the regular season with a win percentage around 0.600.
+
+**Step three**, our final step, would be to *create a final summary table containing all the information* we found thus far. This would let us compare the team's overall record, offense, and run prevention across the two seasons.
+
+```{r}
+redsox_season_summary <- red_sox %>%
+  mutate(
+    Season_Year = yearID,
+    Wins = W,
+    Losses = L,
+    "Winning Percentage" = round(win_percentage, 3),
+    "Runs Scored" = R,
+    "Runs Allowed" = RA,
+    "Run Differential" = run_differential
+  ) %>%
+  select(
+    Season_Year, Wins, Losses,
+    `Winning Percentage`, `Runs Scored`,
+    `Runs Allowed`, `Run Differential`
+  )
+
+redsox_season_summary
+```
+
+
+I also want to make the comparison between the two seasons easier to examine by the individual statistic, so I will be reshaping the summary table to organizes all the data into separate rows. This will allow us to directly compare how the wins, losses, and run differentials. I feel that a long table shows better visually the Red Sox's improvement between 2012 and 2013. 
+
+The following code (pivot_longer, names_to, values_to) was accessed from the tidyr package within tidyverse on October 14, 2026. https://rdrr.io/cran/tidyr/
+```{r}
+redsox_long <- redsox_season_summary %>%
+  pivot_longer(
+    cols = c(
+      "Wins", "Losses", "Winning Percentage",
+      "Runs Scored", "Runs Allowed", "Run Differential"
+    ),
+    names_to = "Statistic",
+    values_to = "Value"
+  ) %>%
+  arrange(Statistic<-factor(Statistic, levels = c( "Wins", "Losses", "Winning Percentage", "Runs Scored", "Runs Allowed", "Run Differential" )), Season_Year)
+
+redsox_long
+```
+
+
+
+### CONCLUSION: INTERPRETING THE RESULTS
+
+Both redsox_season_summary and redsox_longer show a significant improvement in the Boston Red Sox’s performance from the 2012 season to the 2013 season.
+
+In 2012, the team won 69 games and lost 93, with a winning percentage of 0.426. In 2013, however, the team won 97 games and lost only 65, raising its winning percentage to 0.599. This means the Red Sox won 28 more games in 2013 than they did in the previous season.
+
+The team's runs scored, runs allowed, and run differential also show the improvement. In 2012, the Red Sox scored fewer runs than their opponents, resulting in a negative run differential of -72. In 2013, they scored more runs while allowing fewer runs, giving them a positive run differential or 197. This suggests that the team improved not only in the number of games it won but also in its ability to outscore its opponents.
+
+The statistics show that the Red Sox experienced a major turnaround between 2012 and 2013. The winning percentage and run differential best demonstrate this change because they show both how consistently the team won games and how effectively it performed against its opponents. This all makes sense, considering the Red Sox won the World Series in 2013, marking an incredibly comeback after the season that was 2012.
+
+
+### CITATIONS
+
+ Friendly M, Dalzell C, Monkman M, Murphy D (2026). _Lahman: Sean
+  'Lahman' Baseball Database_. doi:10.32614/CRAN.package.Lahman
+  <https://doi.org/10.32614/CRAN.package.Lahman>. R package version
+  14.0-0, <https://CRAN.R-project.org/package=Lahman>.
+  
+Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R,
+  Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL, Miller
+  E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu V,
+  Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019). "Welcome to
+  the tidyverse." _Journal of Open Source Software_, *4*(43), 1686.
+  doi:10.21105/joss.01686 <https://doi.org/10.21105/joss.01686>.
+
+
+
+

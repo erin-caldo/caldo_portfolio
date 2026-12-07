@@ -1,0 +1,81 @@
+---
+title: "STAT228 Project #1"
+author: "Erin Caldo"
+date: ''
+output:
+  html_document:
+    theme: flatly
+    toc: yes
+    toc_float: yes
+    code_download: yes
+  pdf_document:
+    toc: yes
+---
+
+```{r, warning = FALSE, message = FALSE}
+# Load any R Packages you may need using the library function
+library(tidyverse)
+library(ggvis)
+library(shiny)
+```
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
+# Load any datasets you may need
+airquality_df <- airquality
+
+```
+
+
+## R and Introduction
+
+- For this project, I chose to use the package "ggvis" [https://ggvis.rstudio.com](https://ggvis.rstudio.com/)
+- It is a data visualization package that can create interactive scatterplots, regression lines, bar graphs, line graphs, and histograms.
+
+## Exploring the Package
+
+ggvis is unique because with the help of the shiny package, its functions create interactive web graphics for exploratory data analysis. Instead of the tables and graphs being shown in your RStudio console, ggvis opens them in your browser. This allows for a more interactive experience exploring each graph. 
+
+### Three Functions
+
+The first functions are "ggvis" and "layer_[x]". The "ggvis" function inputs your arguments into an (x, y) format, and "layer_[points]x]" then puts that data into a basic plot, in which [x] is the type of graph. There are many ways to write the line of code to create the plot, including pipe functions and writing a few lines of code, but I found that to create a simple plot, I preferred to write one string of code. From the official ggvis website, I learned that the conventions of the "ggvis" function assume [x, y] as the order of the argument, so you can just input each variable into the code in that order.
+
+```{r}
+layer_points(ggvis(airquality_df, ~Month, ~Temp))
+
+```
+
+The second function is more of a group of functions meant for plot customization. Using a few different functions, you can change the look of the points in the plot. From shape, color, size, opacity; for whatever reason you may want to change the look of your points, ggvis makes it easy to do that. You may have noticed the use of "~' and ":=" to designate certain characteristics to each function. According to the ggvis website, the "~" tells RStudio that you are trying to use the values of the variable you inputted and not the literal value [x]. The ":=" tells RStudio to use raw, unscaled value of the data that succeeds it so you can explicitly input that data. 
+
+
+```{r}
+layer_points(ggvis(airquality_df, ~Month, ~Temp,
+                   stroke := "black", fill := "purple", size = ~0.6,
+                   shape := "diamond", opacity := 0.6))
+```
+
+The third function is also a group of functions, but in this instance for the interactivity of the plots. This is extremely helpful to change the aesthetic output of a plot in real time without any changes to the internal code. Whether for better visibility or to just view the graph in a different way, there are many ways in which this function could be beneficial for coding. was However, he interactivity is not available in the file version of the HTML file. You would have to view this code in RStudio or as a published website. You can find an example of ggvis interactivity [here](https://ggvis.rstudio.com/interactivity.html).
+
+```{r}
+layer_points(ggvis(airquality_df, ~Month, ~Temp,
+                   stroke := "black", fill := "purple", size = ~0.6,
+                   shape := "diamond", opacity := 0.6,
+                   size := input_slider(10,100),
+                   opacity := input_slider(0,1)))
+```
+
+
+## Sources and Citations
+
+- ggvis overview - https://ggvis.rstudio.com/
+- ggvis basics - https://ggvis.rstudio.com/ggvis-basics.html
+- CRAN ggvis - https://CRAN.R-project.org/package=ggvis
+- The ggvis R package - How to Work With The Grammar of Graphics - https://www.youtube.com/watch?v=rf55oB6xX3w
+
+## Reflection
+
+- I thought this package was incredibly interesting. It was very cool to be able to make such dynamic and easy to read within RStudio. I think it will be especially helpful when working with cor-relational data, especially to create a visual representation of the r-value and if there is a trend in the data. Most importantly (for my learning at least), exploring ggvis was very fun! 
+- I struggled most with the interactivity part of ggvis. Because of the nature of the package, the interactive features are not available in a knitted document. I was worried I wasn't going to be able to show all of ggvis's functions in an accurate way without publishing my code. However, this excites me for when I am able to make my portfolio for STAT228 and will then be able to publish, so at least the struggle will result in something to look forward to. 
+
+
+
+

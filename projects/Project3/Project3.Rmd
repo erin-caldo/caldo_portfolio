@@ -1,0 +1,103 @@
+---
+title: "Rosemary The Chicken"
+author: "Erin Caldo"
+date: ""
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+    code_download: true
+---
+
+```{r, warning = FALSE, message = FALSE}
+# Load any R Packages you may need
+library(tidyverse)
+library(ggplot2)
+library(plotly)
+```
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
+view(chickwts)
+```
+
+## Introduction
+
+Growing up, I would always visit my grandparents farm. My favorite animal on their farm was their pet chicken Rosemary, named after the only food she would eat. 
+
+Granted, I was 8, but I always struggled whenever I wanted to pick Rosemary up. My grandpa always called her the "fattest chicken in the coop", and looking back on it, all the other chickens were much smaller  than she was. (They also didn't have names, which now makes much more sense why Rosemary was named in the first place.)
+
+This led me to my question - "Does chicken growth vary depending on the feed they receive?"
+
+The "chickwts" dataset, included with R, records the weights of chickens raised on different feed types. This project aims to explore how chicken weights compare across feed types. A boxplot summarizes the distribution for each group, while a strip plot displays the individual observations with an additional interactive component.
+
+## Graphic 1: Comparing weight distributions
+The code "ggplot" and "geom_boxplot" was accessed on 11/2/2026 from the ggplot2 package. [https://rstudio.github.io/cheatsheets/html/data-visualization.html#basics]
+
+The dataset referenced is "chickwts", found within the base R "datasets" package.
+```{r}
+ggplot(
+  chickwts, aes(x = feed, y = weight, color = feed)) +
+  geom_boxplot() +
+  labs(
+    title = "Chicken Weight Varies Across Feed Types",
+    subtitle = "Distribution of chicken weights for each feed type",
+    x = "Feed type", y = "Chicken weight (grams)", color = "Feed type"
+  )
+```
+
+Each box shows the middle half of the chicken weights for a feed type, with the line inside marking the median. The whiskers show the spread of the data beyond the box, and individual points beyond the whiskers indicate potential outliers. Comparing the medians and the widths of the boxes helps show which feeds are associated with higher typical weights and which have more variation.
+
+As such, the interpretation of this graphic would be that chickens that are fed horsebean have the lowest median weight while chickens that are fed casein have the highest median weight. In addition, casein chickens also have the highest IQR. Sunflower chickens have three notable outliers in weight.
+
+
+## Graphic 2: Exploring individual chickens
+The code "geom_jitter" was accessed on 11/2/2026 from the ggplot2 package. [https://rstudio.github.io/cheatsheets/html/data-visualization.html#basics]
+
+The code "ggplotly" was accessed on 11/2/2026 from the plotly package. [https://github.com/plotly/plotly.py]
+```{r}
+ggplotly(ggplot(
+  chickwts, aes(x = feed, y = weight, color = feed)) +
+  geom_boxplot(width=0.25)+
+  geom_jitter(width = 0.15, height = 0, size = 2.5, alpha = 0.4) +
+  labs(
+    title = "Every Chicken's Weight by Feed Type",
+    x = "Feed type", y = "Chicken weight (grams)", color = "Feed type"
+  ))
+```
+Each point represents one chicken. The vertical position shows its weight, and the color identifies its feed type. geom_jitter spreads points slightly from side to side so that observations with similar weights are easier to see. When using geom_jitter together with geom_boxplot, you are able to see both the summary spread of the data, as well as where each chicken lies in it. 
+
+You can also hover over each individual point to see what data it represents.
+
+This plot complements the boxplot by building upon it by showing the individual observations within each group's overall distribution.
+
+## Conclusion
+
+The two graphics provide different views of the same data. The boxplot is useful for comparing medians and variability across feed types, while the strip plot makes the individual observations easier to explore. Together, they help assess whether chicken weights appear to differ by feed type. Through the graphics, it is much easier to distinguish whether or not feed type has an impact on chicken's weights. According to the results, there is a clear difference in weight from one feed type to another.
+
+Rosemary terrorized my grandparents' rosemary bushes for years. While all the other unnamed chickens ate the regular feed, Rosemary would run off to her own table for one buffet. Maybe she was eating so much more with her food source of choice always readily available to her, or maybe rosemary did have an effect of increased weight. All I really cared for was having more Rosemary to hang out with, and a rosemary-happy Rosemary was exactly that.
+
+## Sources
+
+C. Sievert. Interactive Web-Based Data Visualization with R,
+  plotly, and shiny. Chapman and Hall/CRC Florida, 2020.
+  https://plotly-r.com.
+  
+H. Wickham. ggplot2: Elegant Graphics for Data Analysis.
+  Springer-Verlag New York, 2016.
+  https://ggplot2.tidyverse.org.
+  
+R Core Team (2026). _R: A Language and Environment for Statistical
+  Computing_. R Foundation for Statistical Computing, Vienna,
+  Austria. doi:10.32614/R.manuals
+  <https://doi.org/10.32614/R.manuals>. <https://www.R-project.org/>.
+
+Wickham H, Averick M, Bryan J, Chang W, McGowan LD, François R,
+  Grolemund G, Hayes A, Henry L, Hester J, Kuhn M, Pedersen TL,
+  Miller E, Bache SM, Müller K, Ooms J, Robinson D, Seidel DP, Spinu
+  V, Takahashi K, Vaughan D, Wilke C, Woo K, Yutani H (2019).
+  “Welcome to the tidyverse.” _Journal of Open Source Software_,
+  *4*(43), 1686. doi:10.21105/joss.01686
+  <https://doi.org/10.21105/joss.01686>.
+
+  
+
